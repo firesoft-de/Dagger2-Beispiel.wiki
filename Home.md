@@ -22,13 +22,13 @@ Als Programmierer muss ich mir dann keine Gedanken mehr machen, wie ich bspw. ei
 
 # Wie macht Dagger das?
 
-Dagger braucht grundsätzlich nur eine Klasse (das Module) und ein Interface (die/das? Component) sowie die Annotation `@Inject` für die DI. 
+Dagger braucht grundsätzlich nur eine Klasse (das Module) und ein Interface (die/das? Component) sowie die Annotation `@Inject` in den Klassen für welche eine DI durchgeführt werden soll. 
  
 ## Component Interface
 
 Dieses Interface sagt Dagger in welchen Klassen nach den @Inject Annotations gesucht werden soll. 
 
-Im Beispiel wird dies durch die `ComponentDI` durchgeführt ([siehe ComponentDI.java](Dagger2-Beispiel/app/src/main/java/dagger2/firesoft/de/dagger_DI/ComponentDI.java )).
+Im Beispiel wird dies durch die `ComponentDI` realisiert ([siehe ComponentDI.java](Dagger2-Beispiel/app/src/main/java/dagger2/firesoft/de/dagger_DI/ComponentDI.java )).
 
 ```java 
 /**
@@ -64,11 +64,73 @@ Mit dieser Annotation weiß Dagger nun, dass die Objektinstanzen in der Klasse `
 
 ## Module Klasse
 
+Wie schon erläutert, wird in der Module Klasse defniert wie Dagger die Instanzen der Objekte beziehen soll.
+
+Als erstes wird die Annotation `@Module` benötigt um die Klasse als Module Klasse zu markieren. 
+
+Im Klassenkonstruktor können Parameter verwendet werden. Es empfiehlt sich hier ein grundlegendes Objekt, wie den Context oder die Application, zu übergeben aus welcher alle weiteren Abhängigkeiten generiert werden können. _An dieser Stelle wird über die Konstruktorparameter quasi eine manuelle DI durchgeführt._ 
+
+Verschiedene Methoden definieren nun wie die einzelnen Objekte erzeugt werden. Sie sind mit der Annotation `@Provides` gekennzeichnet. Interessant ist, dass durch Dagger alle Parameter einer solchen Methode automatisch mit den passenden Objekten versorgt wird. Im nachfolgenden Code als bspw. in den Methoden `provideSettingsManager` und `provideSettingsManager`.
+
+Um zu vermeiden, dass Dagger für jede DI eine eigene Instanz eines Objektes erzeugt, ist es notwendig eine weitere Annotation zu verwenden. Mithilfe von `@Singleton` wird Dagger angewiesen nur beim ersten Aufruf eine neue Instanz zu erzeugen und anschließend immer wieder auf diese zurückzugreifen ([mehr zum Thema Scopes gibt es hier](https://www.techyourchance.com/dagger-2-scopes-demystified/)).
+
+Im Beispiel wird dies durch die `ModuleDI` realisiert ([siehe ModuleDI.java](Dagger2-Beispiel/app/src/main/java/dagger2/firesoft/de/dagger_DI/ModuleDI.java )).
+
+```java
+/**
+ * Diese Klasse definiert die Instanzierung der Variablen
+ * Hier werden die absolut minimalen Abhängigkeiten hinterlegt. Dies sind im aktuellen Fall, die MainActivity und der Context
+ * Zwischen den einzelnen @Provide Methoden muss keine Verbindung bzgl. der eingegebenen Variablen hergestellt werden. Dies übernimmt Dagger
+ */
+@Module
+public class ModuleDI {
+
+    private final Application application;
+
+    private ExampleManager mExampleManager;
+
+    public ModuleDI(Application application) {
+        this.application = application;
+    }
+
+    @Provides
+    Context provideContext() {
+        return application.getApplicationContext();
+    }
+
+    /**
+     * Beispiel für die Variablenverknüpfung
+     * Dagger verknüpft automatisch die in provideContext bereitgestellte Instanz von Context mit dem benötigten Input für diese Methode.
+     * @param context Der benötigte Context
+     * @return Eine Instanz von ExampleManager
+     */
+    @Provides
+    @Singleton
+    // Damit wir auf alle Anfragen den gleichen ExampleManager zurückbekommen, wird diese Annotation verwendet.
+    // Sie definiert, dass in der Applicationscope nur einmal dieses Objekt erzeugt wird.
+    ExampleManager provideSettingsManager(Context context) {
+        return new ExampleManager(context);
+    }
+
+    /**
+     * Weiteres Beispiel für die Variablenverknüpfung
+     * Dagger verknüpft automatisch die in provideSettingsManager bereitgestellte Instanz von ExampleManager mit dem benötigten Input für diese Methode.
+     * @param exampleManager ExampleManager von dem die ID geholt werden soll
+     * @return Die ID des Managers
+     */
+    @Provides
+    // Als Beispiel wird von der SecondClass jedes mal eine eigenständige Instanz ausgeführt.
+    SecondClass provideSecondClass(ExampleManager exampleManager) {
+        return new SecondClass(exampleManager);
+    }
+}
+```
+
 ## Eigene Application Klasse
 
 Um das entstehende Dagger Gebilde aber vernünftigt in allen Subklassen (die Zugriff auf `getApplication` habe) instanzieren zu können, braucht es noch eine weitere Klasse. Diese erweitert die `Application` Klasse von Android mit einer Instanzierung der, von Dagger erstellten, Implementierung auf Basis unserers Component Interface. Zusätzlich wird noch eine Methode benötigt um diese Instanz an alle weiteren Klassen zu verteilen, damit diese für sich eine Injection "beantragen" können.
 
-Im Beispiel wird dies durch die `ApplicationDI` durchgeführt ([siehe ApplicationDI.java](Dagger2-Beispiel/app/src/main/java/dagger2/firesoft/de/dagger_DI/ApplicationDI.java)).
+Im Beispiel wird dies durch die `ApplicationDI` realisiert ([siehe ApplicationDI.java](Dagger2-Beispiel/app/src/main/java/dagger2/firesoft/de/dagger_DI/ApplicationDI.java)).
 
 ```java
 /**
@@ -114,3 +176,83 @@ public class ApplicationDI extends Application {
     }
 }
 ```
+
+## Und wie wird jetzt die DI in den Klassen verwendet?
+
+Grundsätzlich ist dies sehr einfach. Als erstes muss Dagger noch einmal explizit angewiesen werden die Injection durchzuführen. Dazu muss die Application abgerufen werden, diese in die angepasste Application Klasse gecastet werden und anschließend die dort definierten Befehle ausgeführt werden. Dies alles lässt sich in einer Zeile zusammenfassen.
+
+Für eine Activity sieht die Zeile so aus:
+
+```java
+((ApplicationDI) getApplication()).getComponent().inject(this);
+```
+
+Für ein Fragment so:
+
+```java
+((ApplicationDI) getActivity().getApplication()).getComponent().inject(this);
+```
+
+Die Markierung der einzusetzenden Klassen erfolgt dann mittels der `@Inject` Annotation.
+
+[Siehe FirstFragment .java]( Dagger2-Beispiel/app/src/main/java/dagger2/firesoft/de/FirstFragment.java)
+```java
+public class FirstFragment extends Fragment {
+
+    IFragmentCallback fragmentCallback;
+
+    @Inject
+    ExampleManager exampleManager;
+
+    public FirstFragment() {
+        // Required empty public constructor
+    }
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        // DI vornehmen
+        ((ApplicationDI) getActivity().getApplication()).getComponent().inject(this);
+
+        // Callback einrichten
+        try {
+            fragmentCallback = (IFragmentCallback) getActivity();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    @Override
+    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+                             Bundle savedInstanceState) {
+        // Inflate the layout for this fragment
+        View view =  inflater.inflate(R.layout.fragment_first, container, false);
+
+        Button firstButton = view.findViewById(R.id.firstFragmentButton1);
+        Button secondButton = view.findViewById(R.id.firstFragmentButton2);
+
+        firstButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                exampleManager.publishID();
+            }
+        });
+
+        secondButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                fragmentCallback.switchFragment(1);
+            }
+        });
+
+        return view;
+    }
+}
+```
+
+Leider gibt es nun eine kleine Einschränkung bei der Verwendung von DI mittels Dagger. Wie vielleicht schon aufgefallen ist, wird zum abrufen der Component der Zugriff auf die Application benötigt. Indirekt also ein Zugriff auf den Context. Bis jetzt ist mir keine (elegante) Möglichkeit bekannt, wie dies aus einfachen Klassen wie bspw. der enthaltenen [SecondClass]( Dagger2-Beispiel/app/src/main/java/dagger2/firesoft/de/SecondClass.java) möglich ist. 
+
+Selbstverständlich kann man eine manuelle DI durchführen und den Context einfach mit dem Konstruktor mitliefern. Falls das warum auch immmer nicht möglich ist, kann man [diesem Stackoverflow](https://stackoverflow.com/questions/40166022/how-to-inject-into-a-java-class-that-doesnt-have-any-activity-or-fragment-using/40173170#40173170) Beitrag zufolge die Arbeitsweise von Dagger ausnutzen.
+
+_Alles was hier noch fehlt, muss ein anderes Mal ergänzt werden. Schaut dir solange einfach mal an wie es im_ [SecondFragment](Dagger2-Beispiel/app/src/main/java/dagger2/firesoft/de/SecondFragment.java) _und in der_ [SecondClass]( Dagger2-Beispiel/app/src/main/java/dagger2/firesoft/de/SecondClass.java) _für eben jene gelöst wurde._
