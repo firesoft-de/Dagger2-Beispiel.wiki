@@ -28,7 +28,7 @@ Dagger braucht grundsätzlich nur eine Klasse (das Module) und ein Interface (di
 
 Dieses Interface sagt Dagger in welchen Klassen nach den @Inject Annotations gesucht werden soll. 
 
-Im Beispiel wird dies durch die `ComponentDI` realisiert ([siehe ComponentDI.java](Dagger2-Beispiel/app/src/main/java/dagger2/firesoft/de/dagger_DI/ComponentDI.java )).
+Im Beispiel wird dies durch die `ComponentDI` realisiert ([siehe ComponentDI.java](https://github.com/firesoft-de/Dagger2-Beispiel/blob/master/app/src/main/java/dagger2/firesoft/de/dagger_DI/ComponentDI.java)).
 
 ```java 
 /**
@@ -74,7 +74,7 @@ Verschiedene Methoden definieren nun wie die einzelnen Objekte erzeugt werden. S
 
 Um zu vermeiden, dass Dagger für jede DI eine eigene Instanz eines Objektes erzeugt, ist es notwendig eine weitere Annotation zu verwenden. Mithilfe von `@Singleton` wird Dagger angewiesen nur beim ersten Aufruf eine neue Instanz zu erzeugen und anschließend immer wieder auf diese zurückzugreifen ([mehr zum Thema Scopes gibt es hier](https://www.techyourchance.com/dagger-2-scopes-demystified/)).
 
-Im Beispiel wird dies durch die `ModuleDI` realisiert ([siehe ModuleDI.java](Dagger2-Beispiel/app/src/main/java/dagger2/firesoft/de/dagger_DI/ModuleDI.java )).
+Im Beispiel wird dies durch die `ModuleDI` realisiert ([siehe ModuleDI.java](https://github.com/firesoft-de/Dagger2-Beispiel/blob/master/app/src/main/java/dagger2/firesoft/de/dagger_DI/ModuleDI.java)).
 
 ```java
 /**
@@ -130,7 +130,7 @@ public class ModuleDI {
 
 Um das entstehende Dagger Gebilde aber vernünftigt in allen Subklassen (die Zugriff auf `getApplication` habe) instanzieren zu können, braucht es noch eine weitere Klasse. Diese erweitert die `Application` Klasse von Android mit einer Instanzierung der, von Dagger erstellten, Implementierung auf Basis unserers Component Interface. Zusätzlich wird noch eine Methode benötigt um diese Instanz an alle weiteren Klassen zu verteilen, damit diese für sich eine Injection "beantragen" können.
 
-Im Beispiel wird dies durch die `ApplicationDI` realisiert ([siehe ApplicationDI.java](Dagger2-Beispiel/app/src/main/java/dagger2/firesoft/de/dagger_DI/ApplicationDI.java)).
+Im Beispiel wird dies durch die `ApplicationDI` realisiert ([siehe ApplicationDI.java](https://github.com/firesoft-de/Dagger2-Beispiel/blob/master/app/src/main/java/dagger2/firesoft/de/dagger_DI/ApplicationDI.java)).
 
 ```java
 /**
@@ -195,7 +195,7 @@ Für ein Fragment so:
 
 Die Markierung der einzusetzenden Klassen erfolgt dann mittels der `@Inject` Annotation.
 
-[Siehe FirstFragment .java]( Dagger2-Beispiel/app/src/main/java/dagger2/firesoft/de/FirstFragment.java)
+[Siehe FirstFragment .java](https://github.com/firesoft-de/Dagger2-Beispiel/blob/master/app/src/main/java/dagger2/firesoft/de/FirstFragment.java)
 ```java
 public class FirstFragment extends Fragment {
 
@@ -251,8 +251,8 @@ public class FirstFragment extends Fragment {
 }
 ```
 
-Leider gibt es nun eine kleine Einschränkung bei der Verwendung von DI mittels Dagger. Wie vielleicht schon aufgefallen ist, wird zum abrufen der Component der Zugriff auf die Application benötigt. Indirekt also ein Zugriff auf den Context. Bis jetzt ist mir keine (elegante) Möglichkeit bekannt, wie dies aus einfachen Klassen wie bspw. der enthaltenen [SecondClass]( Dagger2-Beispiel/app/src/main/java/dagger2/firesoft/de/SecondClass.java) möglich ist. 
+Leider gibt es nun eine kleine Einschränkung bei der Verwendung von DI mittels Dagger. Wie vielleicht schon aufgefallen ist, wird zum abrufen der Component der Zugriff auf die Application benötigt. Indirekt also ein Zugriff auf den Context. Bis jetzt ist mir keine (elegante) Möglichkeit bekannt, wie dies aus einfachen Klassen wie bspw. der enthaltenen [SecondClass](https://github.com/firesoft-de/Dagger2-Beispiel/blob/master/app/src/main/java/dagger2/firesoft/de/SecondClass.java) möglich ist. 
 
 Selbstverständlich kann man eine manuelle DI durchführen und den Context einfach mit dem Konstruktor mitliefern. Falls das warum auch immmer nicht möglich ist, kann man [diesem Stackoverflow](https://stackoverflow.com/questions/40166022/how-to-inject-into-a-java-class-that-doesnt-have-any-activity-or-fragment-using/40173170#40173170) Beitrag zufolge die Arbeitsweise von Dagger ausnutzen.
 
-_Alles was hier noch fehlt, muss ein anderes Mal ergänzt werden. Schaut dir solange einfach mal an wie es im_ [SecondFragment](Dagger2-Beispiel/app/src/main/java/dagger2/firesoft/de/SecondFragment.java) _und in der_ [SecondClass]( Dagger2-Beispiel/app/src/main/java/dagger2/firesoft/de/SecondClass.java) _für eben jene gelöst wurde._
+_Alles was hier noch fehlt, muss ein anderes Mal ergänzt werden. Schaut dir solange einfach mal an wie es im_ [SecondFragment](https://github.com/firesoft-de/Dagger2-Beispiel/blob/master/app/src/main/java/dagger2/firesoft/de/SecondFragment.java) _und in der_ [SecondClass](https://github.com/firesoft-de/Dagger2-Beispiel/blob/master/app/src/main/java/dagger2/firesoft/de/SecondClass.java) _für eben jene gelöst wurde._
