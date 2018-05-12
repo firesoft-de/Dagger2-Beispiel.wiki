@@ -251,6 +251,6 @@ public class FirstFragment extends Fragment {
 }
 ```
 
-Leider gibt es nun eine kleine Einschränkung bei der Verwendung von DI mittels Dagger. Wie vielleicht schon aufgefallen ist, wird zum abrufen der Component der Zugriff auf die Application benötigt. Indirekt also ein Zugriff auf den Context. Bis jetzt ist mir keine (elegante) Möglichkeit bekannt, wie dies aus einfachen Klassen wie bspw. der enthaltenen [SecondClass](https://github.com/firesoft-de/Dagger2-Beispiel/blob/master/app/src/main/java/dagger2/firesoft/de/SecondClass.java) möglich ist. 
+Leider gibt es nun eine kleine Einschränkung bei der Verwendung von DI mittels Dagger. Wie vielleicht schon aufgefallen ist, wird zum Abrufen der Component der Zugriff auf die Application benötigt. Indirekt also ein Zugriff auf den Context. Bis jetzt ist mir keine (elegante) Möglichkeit bekannt, wie dies aus einfachen Klassen wie bspw. der enthaltenen [SecondClass](https://github.com/firesoft-de/Dagger2-Beispiel/blob/master/app/src/main/java/dagger2/firesoft/de/SecondClass.java) möglich ist. 
 
 Wie sich in [diesem Stackoverfloweintrag](https://stackoverflow.com/questions/39844814/how-do-i-inject-the-applicationcontext-to-a-non-activity-class-using-dagger2/39845125#39845125) gezeigt hat, sollte man in solchen Fällen auf eine DI mittels Dagger verzichten und mit einem herkömmlichen Konstruktor arbeiten.
